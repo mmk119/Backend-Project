@@ -1,0 +1,230 @@
+// Hospital Management System (Project 2, version 2)
+// this is what we pasted in drawDB to draw the ERD
+
+Enum gender_type {
+  Male
+  Female
+}
+
+Enum appointment_status {
+  Scheduled
+  Completed
+  Cancelled
+  NoShow
+}
+
+Enum item_category {
+  Medicine
+  Equipment
+  Supply
+}
+
+Enum room_type {
+  Ward
+  Private
+  ICU
+}
+
+Enum user_role {
+  Admin
+  Doctor
+  Nurse
+  Receptionist
+  Pharmacist
+}
+
+Enum week_day {
+  Monday
+  Tuesday
+  Wednesday
+  Thursday
+  Friday
+  Saturday
+  Sunday
+}
+
+Table Suppliers {
+  SupplierID serial [pk]
+  SupplierName varchar(100) [not null, unique]
+  ContactNumber varchar(20) [not null]
+  Email varchar(100) [unique]
+  Address varchar(255)
+}
+
+Table Departments {
+  DepartmentID serial [pk]
+  DepartmentName varchar(100) [not null, unique]
+  Location varchar(100) [not null]
+  HeadDoctorID int [unique, note: 'optional, one doctor heads one department']
+}
+
+Table Doctors {
+  DoctorID serial [pk]
+  FullName varchar(100) [not null]
+  Specialization varchar(100) [not null]
+  Email varchar(100) [not null, unique]
+  ContactNumber varchar(20) [not null]
+  ConsultationFee decimal(10,2) [not null, default: 0.00, note: 'CHECK >= 0']
+  DepartmentID int [not null]
+  IsActive boolean [not null, default: true]
+
+  indexes {
+    (DoctorID, DepartmentID) [unique, name: 'uq_doctor_department']
+  }
+}
+
+Table Nurses {
+  NurseID serial [pk]
+  FullName varchar(100) [not null]
+  Email varchar(100) [not null, unique]
+  ContactNumber varchar(20) [not null]
+  DepartmentID int [not null]
+  IsActive boolean [not null, default: true]
+}
+
+Table DoctorSchedules {
+  ScheduleID serial [pk]
+  DoctorID int [not null]
+  DayOfWeek week_day [not null]
+  StartTime time [not null]
+  EndTime time [not null, note: 'CHECK EndTime > StartTime']
+
+  Note: 'One row per shift. Overlapping shifts of the same doctor on the same day are blocked (EXCLUDE)'
+}
+
+Table Patients {
+  PatientID serial [pk]
+  FullName varchar(100) [not null]
+  DOB date [not null, note: 'CHECK DOB <= today']
+  Gender gender_type [not null]
+  Address varchar(255)
+  ContactNumber varchar(20) [not null]
+  InsuranceProvider varchar(100)
+  InsurancePolicyNumber varchar(50)
+  EmergencyContactName varchar(100)
+  EmergencyContactPhone varchar(20)
+  Allergies varchar(255)
+
+  indexes {
+    (FullName, DOB, ContactNumber) [unique, name: 'uq_patient']
+  }
+}
+
+Table Inventory {
+  ItemID serial [pk]
+  ItemName varchar(100) [not null, unique]
+  Category item_category [not null]
+  Quantity int [not null, default: 0, note: 'CHECK >= 0']
+  ExpiryDate date
+  SupplierID int [note: 'optional, null if donated']
+
+  indexes {
+    (ItemID, Category) [unique, name: 'uq_item_category']
+  }
+}
+
+Table Appointments {
+  AppointmentID serial [pk]
+  PatientID int [not null]
+  DoctorID int [not null]
+  AppointmentDateTime timestamp [not null]
+  Status appointment_status [not null, default: 'Scheduled']
+  Reason varchar(255)
+
+  indexes {
+    (DoctorID, AppointmentDateTime) [unique, name: 'uq_doctor_slot']
+    (PatientID, AppointmentDateTime) [unique, name: 'uq_patient_slot']
+  }
+
+  Note: 'Junction table that breaks Patients M:N Doctors'
+}
+
+Table MedicalRecords {
+  RecordID serial [pk]
+  AppointmentID int [not null, unique]
+  Diagnosis varchar(255) [not null]
+  Treatment text
+  Notes text
+  DateRecorded timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table Prescriptions {
+  PrescriptionID serial [pk]
+  RecordID int [not null]
+  ItemID int [not null]
+  ItemCategory item_category [not null, default: 'Medicine', note: 'CHECK = Medicine']
+  Dosage varchar(50) [not null]
+  Frequency varchar(50) [not null]
+  DurationDays int [not null, note: 'CHECK > 0']
+  Instructions varchar(255)
+
+  indexes {
+    (RecordID, ItemID) [unique, name: 'uq_record_item']
+  }
+
+  Note: 'Junction table that breaks MedicalRecords M:N Inventory'
+}
+
+Table Rooms {
+  RoomID serial [pk]
+  RoomNumber varchar(10) [not null, unique]
+  Floor int [not null, note: 'CHECK >= 0']
+  RoomType room_type [not null]
+  DepartmentID int [not null]
+}
+
+Table Beds {
+  BedID serial [pk]
+  RoomID int [not null]
+  BedNumber varchar(10) [not null]
+
+  indexes {
+    (RoomID, BedNumber) [unique, name: 'uq_room_bed']
+  }
+}
+
+Table Admissions {
+  AdmissionID serial [pk]
+  PatientID int [not null]
+  BedID int [not null]
+  DoctorID int [not null]
+  AdmissionDate timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  DischargeDate timestamp [note: 'NULL = still in the hospital']
+  Reason varchar(255) [not null]
+
+  Note: 'One current admission per bed and per patient (unique indexes WHERE DischargeDate IS NULL)'
+}
+
+Table Users {
+  UserID serial [pk]
+  Email varchar(100) [not null, unique]
+  PasswordHash varchar(255) [not null]
+  Role user_role [not null]
+  DoctorID int [unique, note: 'only for Doctor accounts']
+  NurseID int [unique, note: 'only for Nurse accounts']
+  IsActive boolean [not null, default: true]
+  CreatedAt timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+// relationships
+// ">" is many to one, "-" is one to one
+
+// composite FK: the head must work in the same department
+Ref: Departments.(HeadDoctorID, DepartmentID) - Doctors.(DoctorID, DepartmentID) [delete: set null]
+Ref: Doctors.DepartmentID > Departments.DepartmentID [delete: restrict]
+Ref: Nurses.DepartmentID > Departments.DepartmentID [delete: restrict]
+Ref: DoctorSchedules.DoctorID > Doctors.DoctorID [delete: cascade]
+Ref: Appointments.PatientID > Patients.PatientID [delete: restrict]
+Ref: Appointments.DoctorID > Doctors.DoctorID [delete: restrict]
+Ref: MedicalRecords.AppointmentID - Appointments.AppointmentID [delete: restrict]
+Ref: Prescriptions.RecordID > MedicalRecords.RecordID [delete: cascade]
+// composite FK: only medicines can be prescribed
+Ref: Prescriptions.(ItemID, ItemCategory) > Inventory.(ItemID, Category) [delete: restrict]
+Ref: Inventory.SupplierID > Suppliers.SupplierID [delete: set null]
+Ref: Rooms.DepartmentID > Departments.DepartmentID [delete: restrict]
+Ref: Beds.RoomID > Rooms.RoomID [delete: cascade]
+Ref: Admissions.PatientID > Patients.PatientID [delete: restrict]
+Ref: Admissions.BedID > Beds.BedID [delete: restrict]
+Ref: Admissions.DoctorID > Doctors.DoctorID [delete: restrict]
+Ref: Users.DoctorID - Doctors.DoctorID [delete: cascade]
+Ref: Users.NurseID - Nurses.NurseID [delete: cascade]
