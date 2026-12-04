@@ -1,0 +1,90 @@
+﻿{
+    "info":  {
+                 "_postman_id":  "0d1899c0-1724-4627-a133-5bed149bec96",
+                 "name":  "Hospital API",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+                 "_exporter_id":  "52743384"
+             },
+    "item":  [
+                 {
+                     "name":  "Health",
+                     "item":  [
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/health",
+                                                                  "path":  [
+                                                                               "health"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "Health check",
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Auth",
+                     "item":  [
+
+                              ]
+                 },
+                 {
+                     "name":  "Patients",
+                     "item":  [
+
+                              ]
+                 },
+                 {
+                     "name":  "Departments",
+                     "item":  [
+
+                              ]
+                 },
+                 {
+                     "name":  "Doctors",
+                     "item":  [
+
+                              ]
+                 },
+                 {
+                     "name":  "Doctor Schedules",
+                     "item":  [
+
+                              ]
+                 },
+                 {
+                     "name":  "Appointments",
+                     "item":  [
+
+                              ]
+                 },
+                 {
+                     "name":  "Medical Records",
+                     "item":  [
+
+                              ]
+                 },
+                 {
+                     "name":  "Prescriptions",
+                     "item":  [
+
+                              ]
+                 },
+                 {
+                     "name":  "Admissions",
+                     "item":  [
+
+                              ]
+                 }
+             ]
+}
