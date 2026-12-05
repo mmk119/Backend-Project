@@ -10,7 +10,9 @@
     "build": "tsc",
     "start": "node dist/src/server.js",
     "typecheck": "tsc --noEmit",
-    "db:reset": "tsx scripts/db-reset.ts"
+    "db:reset": "tsx scripts/db-reset.ts",
+    "test": "tsx --test test/*.test.ts",
+    "test:integration": "tsx --test test/database.integration.ts"
   },
   "author": "Mohammad Kassem, Malak Al Rasis, Rana Hassan",
   "dependencies": {
