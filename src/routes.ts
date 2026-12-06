@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { admissionRoutes } from "./modules/admissions/admissionRoutes";
 import { appointmentRoutes } from "./modules/appointments/appointmentRoutes";
 import { patientRoutes } from "./modules/patients/patientRoutes";
 import { authRoutes } from "./modules/auth/authRoutes";
@@ -9,3 +10,4 @@ export const routes: Router = Router();
 routes.use("/patients", patientRoutes);
 routes.use("/appointments", appointmentRoutes);
 routes.use("/auth", authRoutes);
+routes.use("/admissions", admissionRoutes);
