@@ -187,7 +187,920 @@
     },
     {
       "name": "Auth",
-      "item": []
+      "item": [
+        {
+          "name": "01 - Login Admin",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"authTestEmail\",",
+                  "  \"postman-auth-\" + pm.variables.replaceIn(\"{{$guid}}\") + \"@hospital.lb\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response does not expose credentials\", function () {",
+                  "  const user = pm.response.json().data;",
+                  "  pm.expect(user).not.to.have.property(\"password\");",
+                  "  pm.expect(user).not.to.have.property(\"passwordHash\");",
+                  "  pm.expect(user).not.to.have.property(\"token\");",
+                  "  pm.expect(pm.response.json()).not.to.have.property(\"token\");",
+                  "});",
+                  "pm.test(\"Authentication cookie is HttpOnly\", function () {",
+                  "  const cookies = pm.response.headers.all().filter(h => h.key.toLowerCase() === \"set-cookie\").map(h => h.value);",
+                  "  const access = cookies.find(c => c.startsWith(\"access_token=\"));",
+                  "  const refresh = cookies.find(c => c.startsWith(\"refresh_token=\"));",
+                  "  pm.expect(access).to.be.a(\"string\");",
+                  "  pm.expect(refresh).to.be.a(\"string\");",
+                  "  pm.expect(access).to.include(\"HttpOnly\");",
+                  "  pm.expect(refresh).to.include(\"HttpOnly\");",
+                  "  pm.expect(access).to.include(\"SameSite=Strict\");",
+                  "  pm.expect(refresh).to.include(\"SameSite=Strict\");",
+                  "});",
+                  "pm.test(\"User has Admin role\", function () {",
+                  "  pm.expect(pm.response.json().data.role).to.eql(\"Admin\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@hospital.lb\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Get Current User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response does not expose credentials\", function () {",
+                  "  const user = pm.response.json().data;",
+                  "  pm.expect(user).not.to.have.property(\"password\");",
+                  "  pm.expect(user).not.to.have.property(\"passwordHash\");",
+                  "  pm.expect(user).not.to.have.property(\"token\");",
+                  "  pm.expect(pm.response.json()).not.to.have.property(\"token\");",
+                  "});",
+                  "pm.test(\"Authenticated user is Admin\", function () {",
+                  "  pm.expect(pm.response.json().data.role).to.eql(\"Admin\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": "http://localhost:3000/api/auth/me"
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Register Receptionist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Response does not expose credentials\", function () {",
+                  "  const user = pm.response.json().data;",
+                  "  pm.expect(user).not.to.have.property(\"password\");",
+                  "  pm.expect(user).not.to.have.property(\"passwordHash\");",
+                  "  pm.expect(user).not.to.have.property(\"token\");",
+                  "  pm.expect(pm.response.json()).not.to.have.property(\"token\");",
+                  "});",
+                  "pm.test(\"Receptionist account was created\", function () {",
+                  "  const user = pm.response.json().data;",
+                  "  pm.expect(user.role).to.eql(\"Receptionist\");",
+                  "  pm.expect(user.email).to.eql(pm.collectionVariables.get(\"authTestEmail\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{authTestEmail}}\",\n  \"password\": \"Password123!\",\n  \"role\": \"Receptionist\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Duplicate Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Response contains an error message\", function () {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{authTestEmail}}\",\n  \"password\": \"Password123!\",\n  \"role\": \"Receptionist\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Invalid Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response contains an error message\", function () {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"invalid-email\",\n  \"password\": \"Password123!\",\n  \"role\": \"Receptionist\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Short Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response contains an error message\", function () {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{authTestEmail}}\",\n  \"password\": \"123\",\n  \"role\": \"Receptionist\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07 - Invalid Role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response contains an error message\", function () {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{authTestEmail}}\",\n  \"password\": \"Password123!\",\n  \"role\": \"Manager\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 - Doctor Without Doctor ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response contains an error message\", function () {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{authTestEmail}}\",\n  \"password\": \"Password123!\",\n  \"role\": \"Doctor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "09 - Wrong Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Response contains an error message\", function () {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@hospital.lb\",\n  \"password\": \"WrongPassword!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 - Unknown Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Response contains an error message\", function () {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"unknown-auth-test@hospital.invalid\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11 - Login Receptionist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response does not expose credentials\", function () {",
+                  "  const user = pm.response.json().data;",
+                  "  pm.expect(user).not.to.have.property(\"password\");",
+                  "  pm.expect(user).not.to.have.property(\"passwordHash\");",
+                  "  pm.expect(user).not.to.have.property(\"token\");",
+                  "  pm.expect(pm.response.json()).not.to.have.property(\"token\");",
+                  "});",
+                  "pm.test(\"Authentication cookie is HttpOnly\", function () {",
+                  "  const cookies = pm.response.headers.all().filter(h => h.key.toLowerCase() === \"set-cookie\").map(h => h.value);",
+                  "  const access = cookies.find(c => c.startsWith(\"access_token=\"));",
+                  "  const refresh = cookies.find(c => c.startsWith(\"refresh_token=\"));",
+                  "  pm.expect(access).to.be.a(\"string\");",
+                  "  pm.expect(refresh).to.be.a(\"string\");",
+                  "  pm.expect(access).to.include(\"HttpOnly\");",
+                  "  pm.expect(refresh).to.include(\"HttpOnly\");",
+                  "  pm.expect(access).to.include(\"SameSite=Strict\");",
+                  "  pm.expect(refresh).to.include(\"SameSite=Strict\");",
+                  "});",
+                  "pm.test(\"User has Receptionist role\", function () {",
+                  "  pm.expect(pm.response.json().data.role).to.eql(\"Receptionist\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"reception@hospital.lb\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12 - Receptionist Cannot Create Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"Response contains an error message\", function () {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{authTestEmail}}\",\n  \"password\": \"Password123!\",\n  \"role\": \"Admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13 - Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 204\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});",
+                  "pm.test(\"Authentication cookie is cleared\", function () {",
+                  "  const cookies = pm.response.headers.all().filter(h => h.key.toLowerCase() === \"set-cookie\").map(h => h.value);",
+                  "  pm.expect(cookies.some(c => c.startsWith(\"access_token=;\"))).to.be.true;",
+                  "  pm.expect(cookies.some(c => c.startsWith(\"refresh_token=;\"))).to.be.true;",
+                  "});",
+                  "pm.test(\"Response body is empty\", function () {",
+                  "  pm.expect(pm.response.text()).to.eql(\"\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": "http://localhost:3000/api/auth/logout"
+          },
+          "response": []
+        },
+        {
+          "name": "14 - Profile After Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Response contains an error message\", function () {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": "http://localhost:3000/api/auth/me"
+          },
+          "response": []
+        },
+        {
+          "name": "15 - Register Without Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Response contains an error message\", function () {",
+                  "  pm.expect(pm.response.json().error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{authTestEmail}}\",\n  \"password\": \"Password123!\",\n  \"role\": \"Receptionist\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "16 - Login for Refresh Testing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@hospital.lb\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const cookies = pm.response.headers.all().filter(h => h.key.toLowerCase() === \"set-cookie\").map(h => h.value);",
+                  "const refresh = cookies.find(c => c.startsWith(\"refresh_token=\"));",
+                  "const access = cookies.find(c => c.startsWith(\"access_token=\"));",
+                  "pm.test(\"Both authentication cookies exist\", function () {",
+                  "  pm.expect(refresh).to.be.a(\"string\");",
+                  "  pm.expect(access).to.be.a(\"string\");",
+                  "});",
+                  "pm.variables.set(\"oldRefreshToken\", refresh.split(\";\")[0].slice(\"refresh_token=\".length));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 - Refresh Access Token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "http://localhost:3000/api/auth/refresh"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const cookies = pm.response.headers.all().filter(h => h.key.toLowerCase() === \"set-cookie\").map(h => h.value);",
+                  "const refresh = cookies.find(c => c.startsWith(\"refresh_token=\"));",
+                  "const access = cookies.find(c => c.startsWith(\"access_token=\"));",
+                  "pm.test(\"New access and refresh cookies exist\", function () {",
+                  "  pm.expect(refresh).to.be.a(\"string\");",
+                  "  pm.expect(access).to.be.a(\"string\");",
+                  "});",
+                  "const newToken = refresh.split(\";\")[0].slice(\"refresh_token=\".length);",
+                  "pm.test(\"Refresh token was rotated\", function () {",
+                  "  pm.expect(newToken).not.to.equal(pm.variables.get(\"oldRefreshToken\"));",
+                  "});",
+                  "pm.variables.set(\"newRefreshToken\", newToken);",
+                  "pm.test(\"Response does not expose credentials\", function () {",
+                  "  const body = pm.response.json();",
+                  "  for (const field of [\"token\", \"refreshToken\", \"password\", \"passwordHash\"]) {",
+                  "    pm.expect(body).not.to.have.property(field);",
+                  "    pm.expect(body.data).not.to.have.property(field);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18 - Get Profile After Refresh",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:3000/api/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"User is authenticated as Admin\", function () {",
+                  "  pm.expect(pm.response.json().data.role).to.equal(\"Admin\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19 - Reject Old Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "refresh_token={{oldRefreshToken}}"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/refresh"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Old refresh token is rejected\", function () {",
+                  "  pm.expect(pm.response.json().error).to.equal(\"Invalid or expired refresh token.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "20 - Logout and Revoke Session",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "http://localhost:3000/api/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 204\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});",
+                  "const cookies = pm.response.headers.all().filter(h => h.key.toLowerCase() === \"set-cookie\").map(h => h.value);",
+                  "pm.test(\"Both authentication cookies are cleared\", function () {",
+                  "  pm.expect(cookies.some(c => c.startsWith(\"access_token=;\"))).to.be.true;",
+                  "  pm.expect(cookies.some(c => c.startsWith(\"refresh_token=;\"))).to.be.true;",
+                  "});",
+                  "pm.test(\"Response body is empty\", function () {",
+                  "  pm.expect(pm.response.text()).to.equal(\"\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21 - Refresh After Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "refresh_token={{newRefreshToken}}"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/refresh"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Revoked refresh token is rejected\", function () {",
+                  "  pm.expect(pm.response.json().error).to.equal(\"Invalid or expired refresh token.\");",
+                  "});",
+                  "pm.variables.unset(\"oldRefreshToken\");",
+                  "pm.variables.unset(\"newRefreshToken\");"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "22 - Missing Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "http://localhost:3000/api/auth/refresh"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Missing refresh token is rejected\", function () {",
+                  "  pm.expect(pm.response.json().error).to.equal(\"Refresh token is required.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "23 - Invalid Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "refresh_token=invalid-token"
+              }
+            ],
+            "url": "http://localhost:3000/api/auth/refresh"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Invalid token format is rejected\", function () {",
+                  "  pm.expect(pm.response.json().error).to.equal(\"Invalid refresh token.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ],
+      "description": "Authentication, JWT cookies, validation and role-based access tests. Run sequentially against the local test database."
     },
     {
       "name": "Patients",

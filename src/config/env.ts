@@ -22,12 +22,40 @@ function readPort(name: string, fallback: number): number {
   return port;
 }
 
+function readDuration(name: string, fallback: string): number {
+  const value = process.env[name] ?? fallback;
+  const match = /^([1-9]\d*)(s|m|h|d)$/.exec(value);
+
+  if (!match) {
+    throw new Error(`${name} must be a valid duration, such as 15m, 1h or 7d.`);
+  }
+
+  const amount = Number(match[1]);
+
+  const units: Record<string, number> = {
+    s: 1,
+    m: 60,
+    h: 3600,
+    d: 86400,
+  };
+
+  const seconds = amount * units[match[2]];
+
+  if (!Number.isSafeInteger(seconds) || seconds > 2147483647) {
+    throw new Error(`${name} is outside the allowed range.`);
+  }
+
+  return seconds;
+}
+
+// JWT secret validation
 const jwtSecret = readEnv("JWT_SECRET");
 
 if (jwtSecret.length < 32) {
   throw new Error("JWT_SECRET must be at least 32 characters.");
 }
 
+// Password hashing configuration
 const bcryptRounds = Number(process.env.BCRYPT_ROUNDS ?? 10);
 
 if (!Number.isInteger(bcryptRounds) || bcryptRounds < 8 || bcryptRounds > 14) {
@@ -35,8 +63,11 @@ if (!Number.isInteger(bcryptRounds) || bcryptRounds < 8 || bcryptRounds > 14) {
 }
 
 export const env = {
+  // Application configuration
   nodeEnv: process.env.NODE_ENV ?? "development",
   port: readPort("PORT", 3000),
+
+  // PostgreSQL configuration
   db: {
     host: readEnv("DB_HOST"),
     port: readPort("DB_PORT", 5432),
@@ -44,8 +75,15 @@ export const env = {
     password: readEnv("DB_PASSWORD"),
     name: readEnv("DB_NAME"),
   },
+
+  // Authentication configuration
   jwtSecret,
-  jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? "1h",
+  jwtExpiresIn: readDuration("JWT_EXPIRES_IN", "15m"),
+  refreshTokenExpiresIn: readDuration("REFRESH_TOKEN_EXPIRES_IN", "7d"),
+
+  // Password security
   bcryptRounds,
+
+  // Frontend configuration
   corsOrigin: process.env.CORS_ORIGIN ?? "http://localhost:5173",
 };
