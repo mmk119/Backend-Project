@@ -10,6 +10,8 @@ import { authPaths, authSchemas } from './authDocs'
 import { securitySchemes, sharedParameters, sharedResponses, sharedSchemas } from './components'
 import { patientPaths, patientSchemas } from './patientDocs'
 
+import { admissionPaths, admissionSchemas } from './admissionDocs'
+
 export const openApiDocument = {
   openapi: '3.0.3',
   info: {
@@ -22,6 +24,7 @@ export const openApiDocument = {
   // relative, so "Try it out" calls the same server that shows this page
   servers: [{ url: '/api' }],
   tags: [
+    { name: 'Admissions', description: 'Hospital stays and bed management' },
     { name: 'Auth', description: 'Login, logout, refresh and staff accounts' },
     { name: 'Patients', description: 'Patient files' },
     { name: 'Appointments', description: 'Booking and managing appointments' },
@@ -32,10 +35,11 @@ export const openApiDocument = {
     ...authPaths,
     ...patientPaths,
     ...appointmentPaths,
+    ...admissionPaths,
   },
   components: {
     securitySchemes,
-    schemas: { ...sharedSchemas, ...authSchemas, ...patientSchemas, ...appointmentSchemas },
+    schemas: { ...sharedSchemas, ...authSchemas, ...patientSchemas, ...appointmentSchemas, ...admissionSchemas },
     parameters: sharedParameters,
     responses: sharedResponses,
   },
