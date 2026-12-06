@@ -58,17 +58,55 @@ const checkMessages: Record<string, string> = {
   rooms_floor_check: "Invalid room floor.",
 };
 
-// Handle foreign key errors
+const foreignKeyEntities: ReadonlyMap<string, string> = new Map([
+  ["departments_headdoctorid_departmentid_fkey", "Doctor"],
+  ["doctors_departmentid_fkey", "Department"],
+  ["nurses_departmentid_fkey", "Department"],
+  ["doctorschedules_doctorid_fkey", "Doctor"],
+  ["inventory_supplierid_fkey", "Supplier"],
+  ["appointments_doctorid_fkey", "Doctor"],
+  ["appointments_patientid_fkey", "Patient"],
+  ["medicalrecords_appointmentid_fkey", "Appointment"],
+  ["prescriptions_itemid_itemcategory_fkey", "Medicine"],
+  ["prescriptions_recordid_fkey", "Medical record"],
+  ["rooms_departmentid_fkey", "Department"],
+  ["beds_roomid_fkey", "Room"],
+  ["admissions_bedid_fkey", "Bed"],
+  ["admissions_doctorid_fkey", "Doctor"],
+  ["admissions_patientid_fkey", "Patient"],
+  ["users_doctorid_fkey", "Doctor"],
+  ["users_nurseid_fkey", "Nurse"],
+  ["fk_refresh_token_user", "User"],
+]);
+
+function lookupMessage(
+  messages: Record<string, string>,
+  constraint: string
+): string | undefined {
+  return Object.prototype.hasOwnProperty.call(messages, constraint)
+    ? messages[constraint]
+    : undefined;
+}
+
 function handleForeignKey(error: DatabaseError): HttpError {
-  if (error.detail?.includes("is still referenced")) {
+  const constraint = error.constraint ?? "";
+  const isReferenced = error.detail?.includes("is still referenced");
+
+  // Composite constraints require domain-specific messages.
+  if (constraint === "departments_headdoctorid_departmentid_fkey") {
+    return new HttpError(
+      409,
+      isReferenced
+        ? "Cannot move a head doctor to another department. Remove the head doctor assignment first."
+        : "Head doctor must work in this department."
+    );
+  }
+
+  if (isReferenced) {
     return new HttpError(409, "This record is used by other records.");
   }
 
-  if (error.constraint === "departments_headdoctorid_departmentid_fkey") {
-    return new HttpError(409, "Head doctor must work in this department.");
-  }
-
-  if (error.constraint === "prescriptions_itemid_itemcategory_fkey") {
+  if (constraint === "prescriptions_itemid_itemcategory_fkey") {
     return new HttpError(
       409,
       "Only medicines from the inventory can be prescribed."
@@ -76,7 +114,12 @@ function handleForeignKey(error: DatabaseError): HttpError {
   }
 
   if (error.detail?.includes("is not present")) {
-    return new HttpError(404, "Related record not found.");
+    const entity = foreignKeyEntities.get(constraint);
+
+    return new HttpError(
+      404,
+      entity ? `${entity} not found.` : "Related record not found."
+    );
   }
 
   return new HttpError(409, "Related record conflict.");
@@ -94,14 +137,14 @@ export function fromDatabaseError(error: unknown): HttpError | null {
     case "23505":
       return new HttpError(
         409,
-        uniqueMessages[constraint] ?? "Record already exists."
+        lookupMessage(uniqueMessages, constraint) ?? "Record already exists."
       );
 
     case "23503":
       return handleForeignKey(error);
 
     case "23514":
-      return new HttpError(400, checkMessages[constraint] ?? "Invalid value.");
+      return new HttpError(400, lookupMessage(checkMessages, constraint) ?? "Invalid value.");
 
     case "23P01":
       if (constraint === "doctorschedules_doctorid_dayofweek_timerange_excl") {

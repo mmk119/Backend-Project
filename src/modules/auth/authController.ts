@@ -14,12 +14,14 @@ import {
 export const authController = {
   async register(req: Request, res: Response): Promise<void> {
     const user = await authService.register(req.body);
+    res.locals.auditSubjectUserId = user.id;
 
     res.status(201).json({ data: user });
   },
 
   async login(req: Request, res: Response): Promise<void> {
     const result = await authService.login(req.body);
+    res.locals.auditSubjectUserId = result.user.id;
 
     setAuthCookie(res, result.token);
 
@@ -37,6 +39,7 @@ export const authController = {
     }
 
     const result = await authService.refresh(refreshToken);
+    res.locals.auditSubjectUserId = result.user.id;
 
     setAuthCookie(res, result.token);
 
