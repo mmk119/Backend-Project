@@ -7,8 +7,11 @@ import {
   listAppointmentsSchema,
   updateAppointmentSchema,
 } from '../src/modules/appointments/appointmentSchema'
-import { isFinished } from '../src/modules/appointments/appointmentService'
-
+import {
+  isFinished,
+  isOtherDoctorsAppointment,
+  onlyStatusChanged,
+} from '../src/modules/appointments/appointmentService'
 // A date one year from now, so these tests never go out of date
 const nextYear = new Date().getFullYear() + 1
 const futureTime = `${nextYear}-03-02T13:00`
@@ -73,4 +76,24 @@ test('the list query refuses from after to', () => {
 
 test('the list query sorts by appointment time by default', () => {
   assert.equal(listAppointmentsSchema.parse({}).sort, 'appointmentDateTime')
+})
+
+// The doctor rules (a doctor only works with their own appointments, and only changes the status)
+
+const doctorOne = { role: 'Doctor' as const, doctorId: 1 }
+const receptionist = { role: 'Receptionist' as const, doctorId: null }
+
+test("a doctor can't open another doctor's appointment", () => {
+  assert.equal(isOtherDoctorsAppointment({ doctorId: 2 }, doctorOne), true)
+  assert.equal(isOtherDoctorsAppointment({ doctorId: 1 }, doctorOne), false)
+})
+
+test('other roles can open any appointment', () => {
+  assert.equal(isOtherDoctorsAppointment({ doctorId: 2 }, receptionist), false)
+})
+
+test('a doctor may send only the status', () => {
+  assert.equal(onlyStatusChanged({ status: 'Completed' }), true)
+  assert.equal(onlyStatusChanged({ status: 'Completed', reason: 'Checkup' }), false)
+  assert.equal(onlyStatusChanged({ appointmentDateTime: futureTime }), false)
 })
