@@ -2,6 +2,8 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express, { type Express } from "express";
 import helmet from "helmet";
+import swaggerUi from "swagger-ui-express";
+import { openApiDocument } from "./docs/openapi";
 import { env } from "./config/env";
 import { pool } from "./db/database";
 import { errorHandler } from "./middleware/errorHandler";
@@ -27,7 +29,11 @@ app.get("/api/health", async (_req, res) => {
   await pool.query("SELECT 1");
   res.json({ status: "ok", database: "connected" });
 });
-
+// Swagger page with all the routes, and the raw JSON for tools like Postman
+app.get("/api/docs.json", (_req, res) => {
+  res.json(openApiDocument);
+});
+app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
 app.use("/api", routes);
 
 app.use(notFound);
