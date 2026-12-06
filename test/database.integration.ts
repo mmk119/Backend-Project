@@ -14,7 +14,8 @@ async function expectDatabaseError(
   sql: string,
   code: string,
   status: number,
-  constraint?: string
+  constraint?: string,
+  expectedMessage?: string
 ): Promise<void> {
   const client = await pool.connect();
 
@@ -37,6 +38,10 @@ async function expectDatabaseError(
 
         assert.ok(result);
         assert.equal(result.status, status);
+
+        if (expectedMessage !== undefined) {
+          assert.equal(result.message, expectedMessage);
+        }
 
         return true;
       }
@@ -244,4 +249,77 @@ test("Concurrent parameterized queries preserve their values", async () => {
   results.forEach((result, index) => {
     assert.equal(result.rows[0].value, values[index]);
   });
+});
+
+ // ========================================
+ // ADVANCED FOREIGN KEY BUSINESS RULES
+ // ========================================
+
+test("Real missing department returns a specific entity message", async () => {
+  await expectDatabaseError(
+    `INSERT INTO doctors
+       (fullname, specialization, email, contactnumber, departmentid)
+     VALUES
+       ('FK Test Doctor', 'Testing',
+        'fk-' || gen_random_uuid()::text || '@example.com',
+        '70000000', -1)`,
+    "23503",
+    404,
+    "doctors_departmentid_fkey",
+    "Department not found."
+  );
+});
+
+test("Real head doctor department transfer is rejected", async () => {
+  await expectDatabaseError(
+    `UPDATE doctors AS d
+     SET departmentid = (
+       SELECT MIN(departmentid)
+       FROM departments
+       WHERE departmentid <> d.departmentid
+     )
+     WHERE d.doctorid = (
+       SELECT headdoctorid
+       FROM departments
+       WHERE headdoctorid IS NOT NULL
+       ORDER BY departmentid
+       LIMIT 1
+     )`,
+    "23503",
+    409,
+    "departments_headdoctorid_departmentid_fkey",
+    "Cannot move a head doctor to another department. Remove the head doctor assignment first."
+  );
+});
+
+test("Real cross-department head doctor assignment is rejected", async () => {
+  await expectDatabaseError(
+    `UPDATE departments AS dep
+     SET headdoctorid = (
+       SELECT MIN(d.doctorid)
+       FROM doctors AS d
+       WHERE d.departmentid <> dep.departmentid
+         AND NOT EXISTS (
+           SELECT 1 FROM departments AS other
+           WHERE other.headdoctorid = d.doctorid
+         )
+     )
+     WHERE dep.departmentid = (
+       SELECT MIN(departmentid)
+       FROM departments
+     )
+     AND EXISTS (
+       SELECT 1
+       FROM doctors AS d
+       WHERE d.departmentid <> dep.departmentid
+         AND NOT EXISTS (
+           SELECT 1 FROM departments AS other
+           WHERE other.headdoctorid = d.doctorid
+         )
+     )`,
+    "23503",
+    409,
+    "departments_headdoctorid_departmentid_fkey",
+    "Head doctor must work in this department."
+  );
 });

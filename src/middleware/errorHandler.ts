@@ -1,40 +1,7 @@
-// import type { ErrorRequestHandler } from 'express'
-
-// export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, next) => {
-//   if (res.headersSent) return next(error)
-
-//   const candidateStatus =
-//     typeof error === 'object' && error !== null && 'status' in error
-//       ? error.status
-//       : undefined
-//   const status =
-//     typeof candidateStatus === 'number' &&
-//     Number.isInteger(candidateStatus) &&
-//     candidateStatus >= 400 &&
-//     candidateStatus < 500
-//       ? candidateStatus
-//       : 500
-
-//   if (status === 500) {
-//     console.error(error)
-//   }
-
-//   const message =
-//     typeof error === 'object' &&
-//     error !== null &&
-//     'message' in error &&
-//     typeof error.message === 'string'
-//       ? error.message
-//       : 'Internal server error.'
-
-//   res.status(status).json({
-//     error: status === 500 ? 'Internal server error.' : message,
-//   })
-// }
-
 import type { ErrorRequestHandler } from "express";
 import { HttpError } from "../errors/HttpError";
 import { fromDatabaseError } from "../errors/pgErrors";
+import { logServerError } from "../utils/errorLogger";
 
 function isClientError(status: unknown): status is number {
   return (
@@ -103,12 +70,7 @@ export const errorHandler: ErrorRequestHandler = (
   }
 
   // Log unexpected errors without sensitive data
-  console.error({
-    requestId: res.getHeader("X-Request-ID"),
-    method: req.method,
-    status: 500,
-    error: error instanceof Error ? error.name : "UnknownError",
-  });
+  logServerError(error, req, res);
 
   res.status(500).json({
     error: "Internal server error.",
