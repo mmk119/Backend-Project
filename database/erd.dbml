@@ -206,6 +206,22 @@ Table Users {
   CreatedAt timestamp [not null, default: `CURRENT_TIMESTAMP`]
 }
 
+// NEW: one row per refresh token (made at login, replaced on every refresh)
+// we only store the SHA-256 hash of the token, never the token itself
+Table RefreshTokens {
+  RefreshTokenID bigint [pk, increment]
+  UserID int [not null]
+  TokenHash varchar(64) [not null, unique, note: 'SHA-256 hash of the token']
+  CreatedAt timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  ExpiresAt timestamptz [not null, note: 'must be after CreatedAt']
+  RevokedAt timestamptz [note: 'set on logout or when the token is replaced']
+
+  indexes {
+    UserID
+    ExpiresAt
+  }
+}
+
 // relationships
 // ">" is many to one, "-" is one to one
 
@@ -228,3 +244,4 @@ Ref: Admissions.BedID > Beds.BedID [delete: restrict]
 Ref: Admissions.DoctorID > Doctors.DoctorID [delete: restrict]
 Ref: Users.DoctorID - Doctors.DoctorID [delete: cascade]
 Ref: Users.NurseID - Nurses.NurseID [delete: cascade]
+Ref: RefreshTokens.UserID > Users.UserID [delete: cascade]
