@@ -155,6 +155,8 @@ There is no public sign up: the Admin creates staff accounts with `POST /api/aut
 
 All URLs start with `/api`. Every route except login, refresh and logout needs the login cookie. "Own" means a doctor only reaches records of their own appointments; other roles aren't limited.
 
+Nurses, Inventory, Suppliers, Rooms and Beds exist in the database and are used by other modules (Admissions uses Rooms and Beds, Prescriptions uses Inventory), but they have no endpoints of their own. Our instructor confirmed we don't need CRUD endpoints for every table.
+
 ### Auth
 
 | Method | Endpoint | Who | Description |
