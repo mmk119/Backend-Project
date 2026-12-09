@@ -8,6 +8,7 @@ import { doctorRoutes } from "./modules/doctors/doctorRoutes";
 import { scheduleRoutes } from "./modules/doctor-schedules/scheduleRoutes";
 import { medicalRecordRoutes } from "./modules/medical-records/medicalRecordRoutes";
 import { prescriptionRoutes } from "./modules/prescriptions/prescriptionRoutes";
+import { inventoryRoutes } from "./modules/inventory/inventoryRoutes";
 export const routes: Router = Router();
 
 // each module router is mounted here, for example:
@@ -21,3 +22,4 @@ routes.use("/doctors", doctorRoutes);
 routes.use("/doctor-schedules", scheduleRoutes);
 routes.use("/medical-records", medicalRecordRoutes);
 routes.use("/prescriptions", prescriptionRoutes);
+routes.use("/inventory", inventoryRoutes);

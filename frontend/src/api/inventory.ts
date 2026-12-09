@@ -1,4 +1,4 @@
-// Inventory API (read only, the backend route comes in feature/inventory-route)
+// Inventory API (read only)
 import { apiRequest, type ListQuery, type Page } from './client'
 
 export type ItemCategory = 'Medicine' | 'Equipment' | 'Supply'
@@ -13,6 +13,7 @@ export interface InventoryItem {
 
 export interface InventoryQuery extends ListQuery {
   category?: ItemCategory
+  sort?: 'itemId' | 'itemName' | 'quantity' | 'expiryDate'
 }
 
 export const inventoryApi = {

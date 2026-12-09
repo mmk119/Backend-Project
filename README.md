@@ -184,7 +184,7 @@ There is no public sign up: the Admin creates staff accounts with `POST /api/aut
 
 All URLs start with `/api`. Every route except login, refresh and logout needs the login cookie. "Own" means a doctor only reaches records of their own appointments; other roles aren't limited.
 
-Nurses, Inventory, Suppliers, Rooms and Beds exist in the database and are used by other modules (Admissions uses Rooms and Beds, Prescriptions uses Inventory), but they have no endpoints of their own. Our instructor confirmed we don't need CRUD endpoints for every table.
+Nurses, Suppliers, Rooms and Beds exist in the database and are used by other modules (Admissions uses Rooms and Beds), but they have no endpoints of their own. The Inventory has read only endpoints, so the Prescriptions page can pick a medicine. Our instructor confirmed we don't need CRUD endpoints for every table.
 
 ### Auth
 
@@ -265,6 +265,13 @@ Nurses, Inventory, Suppliers, Rooms and Beds exist in the database and are used 
 | POST | `/prescriptions` | Admin, Doctor (own) | Prescribe a medicine in a visit (only medicines, once per visit) |
 | PUT | `/prescriptions/:id` | Admin, Doctor (own) | Change the medicine or how to take it |
 | DELETE | `/prescriptions/:id` | Admin, Doctor (own) | Remove |
+
+### Inventory
+
+| Method | Endpoint | Who | Description |
+| --- | --- | --- | --- |
+| GET | `/inventory` | Admin, Doctor, Nurse, Pharmacist | List (category, search, sort by name, quantity or expiry date, pages) |
+| GET | `/inventory/:id` | Admin, Doctor, Nurse, Pharmacist | One item |
 
 ### Admissions
 

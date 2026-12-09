@@ -6,6 +6,7 @@ import AppointmentsPage from '../pages/appointments/AppointmentsPage'
 import DashboardPage from '../pages/dashboard/DashboardPage'
 import DepartmentsPage from '../pages/departments/DepartmentsPage'
 import DoctorsPage from '../pages/doctors/DoctorsPage'
+import InventoryPage from '../pages/inventory/InventoryPage'
 import LoginPage from '../pages/login/LoginPage'
 import MedicalRecordsPage from '../pages/medical-records/MedicalRecordsPage'
 import PatientsPage from '../pages/patients/PatientsPage'
@@ -74,6 +75,14 @@ export function AppRoutes() {
         <Route path="/departments" element={<DepartmentsPage />} />
         <Route path="/doctors" element={<DoctorsPage />} />
         <Route path="/schedules" element={<SchedulesPage />} />
+        <Route
+          path="/inventory"
+          element={
+            <RequireRole roles={PAGE_ROLES.inventory}>
+              <InventoryPage />
+            </RequireRole>
+          }
+        />
         <Route
           path="/staff"
           element={

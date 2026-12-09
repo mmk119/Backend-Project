@@ -21,6 +21,7 @@ export const PAGE_ROLES = {
   admissions: ['Admin', 'Receptionist', 'Doctor', 'Nurse'],
   medicalRecords: ['Admin', 'Doctor', 'Nurse'],
   prescriptions: ['Admin', 'Doctor', 'Nurse', 'Pharmacist'],
+  inventory: ['Admin', 'Doctor', 'Nurse', 'Pharmacist'],
   departments: ALL,
   doctors: ALL,
   schedules: ALL,
@@ -48,6 +49,7 @@ export const NAV: NavGroup[] = [
       { to: '/departments', label: 'Departments', roles: PAGE_ROLES.departments },
       { to: '/doctors', label: 'Doctors', roles: PAGE_ROLES.doctors },
       { to: '/schedules', label: 'Doctor schedules', roles: PAGE_ROLES.schedules },
+      { to: '/inventory', label: 'Inventory', roles: PAGE_ROLES.inventory },
     ],
   },
   {
