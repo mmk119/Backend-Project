@@ -4,6 +4,8 @@ A REST API for a hospital, built with Express, TypeScript and PostgreSQL on top 
 
 Digital Hub (UNRWA) Full Stack course, Express.js mini project. Team: Mohammad Kassem, Rana Hassan, Malak Al Rasis.
 
+The repo has 2 folders: `backend/` is the Express API, and `frontend/` is the React app. Run every backend command inside `backend/`, and every frontend command inside `frontend/`.
+
 ## Features
 
 - Full CRUD for every main entity, with pagination, search, filters and safe sorting
@@ -31,25 +33,27 @@ Digital Hub (UNRWA) Full Stack course, Express.js mini project. Team: Mohammad K
 ## Project structure
 
 ```text
-compose.yaml              PostgreSQL in Docker
-.env.example              the settings to copy into .env
-database/
-  erd.dbml                the ERD (dbdiagram.io format)
-  migrations/             the SQL that creates the tables (run in order)
-  seeds/                  sample data and test accounts
-scripts/db-reset.ts       rebuilds the database from migrations and seeds
-postman/                  the Postman collection and the Local environment
-docs/                     notes on errors, validation, authentication, rate limiting, audit
-test/                     unit tests (*.test.ts) and integration tests (*.integration.ts)
-src/
-  server.ts               checks the database, starts the server, stops it cleanly
-  app.ts                  the Express app: security middlewares, routes, error handler
-  routes.ts               mounts every module under /api
-  config/env.ts           reads and checks .env
-  db/                     the connection pool and transactions
-  docs/                   the Swagger description, one file per module
-  common/ errors/ middleware/ utils/   shared helpers
-  modules/<module>/       5 files per module: schema, repository, service, controller, routes
+backend/                    the Express API
+  compose.yaml              PostgreSQL in Docker
+  .env.example              the settings to copy into .env
+  database/
+    erd.dbml                the ERD (dbdiagram.io format)
+    migrations/             the SQL that creates the tables (run in order)
+    seeds/                  sample data and test accounts
+  scripts/db-reset.ts       rebuilds the database from migrations and seeds
+  postman/                  the Postman collection and the Local environment
+  docs/                     notes on errors, validation, authentication, rate limiting, audit
+  test/                     unit tests (*.test.ts) and integration tests (*.integration.ts)
+  src/
+    server.ts               checks the database, starts the server, stops it cleanly
+    app.ts                  the Express app: security middlewares, routes, error handler
+    routes.ts               mounts every module under /api
+    config/env.ts           reads and checks .env
+    db/                     the connection pool and transactions
+    docs/                   the Swagger description, one file per module
+    common/ errors/ middleware/ utils/   shared helpers
+    modules/<module>/       5 files per module: schema, repository, service, controller, routes
+frontend/                   the React app (in progress)
 ```
 
 Each module follows the same layers: **routes** (URL, login and role) → **controller** (reads the request, sends the answer) → **service** (validation and business rules) → **repository** (the SQL).
@@ -66,13 +70,13 @@ Each module follows the same layers: **routes** (URL, login and role) → **cont
 
 ```bash
 git clone https://github.com/mmk119/Backend-Project.git
-cd Backend-Project
+cd Backend-Project/backend
 npm install
 ```
 
 ### 2. Create your `.env`
 
-Copy `.env.example` to `.env` (on Windows: `copy .env.example .env`), then fill in the values:
+In the `backend` folder, copy `.env.example` to `.env` (on Windows: `copy .env.example .env`), then fill in the values:
 
 | Setting | Example | Meaning |
 | --- | --- | --- |
@@ -96,6 +100,8 @@ Every comment line in `.env` must start with `#`. Never commit `.env`.
 
 ## Database setup
 
+Run these inside `backend/`:
+
 ```bash
 docker compose up -d
 npm run db:reset
@@ -113,6 +119,8 @@ npm run db:reset
 ```
 
 ## Running
+
+Inside `backend/`:
 
 ```bash
 npm run dev
@@ -296,6 +304,8 @@ Every answer has an `X-Request-ID` header that also appears in the logs.
 
 ## Testing
 
+Inside `backend/`:
+
 ```bash
 npm run typecheck           # TypeScript checks
 npm test                    # unit tests, no database needed
@@ -305,7 +315,7 @@ npm run test:all            # all of the above
 
 ### Postman
 
-1. In Postman, import `postman/hospital-api.postman_collection.json` and `postman/local.postman_environment.json` (Ctrl + O).
+1. In Postman, import `backend/postman/hospital-api.postman_collection.json` and `backend/postman/local.postman_environment.json` (Ctrl + O).
 2. Select the **Local** environment at the top right.
 3. Run `npm run db:reset`, then restart `npm run dev` (this also clears the rate limit counts).
 4. Run the whole collection. Every request checks its status code, and the run must show 0 failed.
