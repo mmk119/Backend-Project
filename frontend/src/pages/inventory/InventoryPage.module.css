@@ -1,0 +1,18 @@
+.name {
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--ink-faint);
+}
+
+.cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.number {
+  min-width: 3ch;
+  text-align: right;
+}

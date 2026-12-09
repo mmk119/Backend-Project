@@ -11,6 +11,7 @@ import { authPaths, authSchemas } from './authDocs'
 import { securitySchemes, sharedParameters, sharedResponses, sharedSchemas } from './components'
 import { departmentPaths, departmentSchemas } from './departmentDocs'
 import { doctorPaths, doctorSchemas } from './doctorDocs'
+import { inventoryPaths, inventorySchemas } from './inventoryDocs'
 import { medicalRecordPaths, medicalRecordSchemas } from './medicalRecordDocs'
 import { patientPaths, patientSchemas } from './patientDocs'
 import { prescriptionPaths, prescriptionSchemas } from './prescriptionDocs'
@@ -37,6 +38,7 @@ export const openApiDocument = {
     { name: 'Appointments', description: 'Booking and managing appointments' },
     { name: 'Medical Records', description: 'What the doctor writes after a visit' },
     { name: 'Prescriptions', description: 'The medicines given in a visit' },
+    { name: 'Inventory', description: 'Medicines, equipment and supplies (read only)' },
     { name: 'Admissions', description: 'Hospital stays and bed management' },
   ],
   // every route needs the login cookie, unless it says security: [] (like login)
@@ -50,6 +52,7 @@ export const openApiDocument = {
     ...appointmentPaths,
     ...medicalRecordPaths,
     ...prescriptionPaths,
+    ...inventoryPaths,
     ...admissionPaths,
   },
   components: {
@@ -64,6 +67,7 @@ export const openApiDocument = {
       ...appointmentSchemas,
       ...medicalRecordSchemas,
       ...prescriptionSchemas,
+      ...inventorySchemas,
       ...admissionSchemas,
     },
     parameters: sharedParameters,
