@@ -1,0 +1,17 @@
+.message {
+  padding: var(--space-7);
+  color: var(--ink-soft);
+}
+
+.noAccess {
+  max-width: 560px;
+  padding: var(--space-6);
+  border-left: 4px solid var(--band-amber);
+  background: var(--sheet);
+  border-radius: var(--radius);
+}
+
+.noAccess p {
+  margin-top: var(--space-2);
+  color: var(--ink-soft);
+}
