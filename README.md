@@ -53,7 +53,7 @@ backend/                    the Express API
     docs/                   the Swagger description, one file per module
     common/ errors/ middleware/ utils/   shared helpers
     modules/<module>/       5 files per module: schema, repository, service, controller, routes
-frontend/                   the React app (in progress)
+frontend/                   the React app (details in frontend/README.md)
 ```
 
 Each module follows the same layers: **routes** (URL, login and role) → **controller** (reads the request, sends the answer) → **service** (validation and business rules) → **repository** (the SQL).
@@ -129,6 +129,17 @@ npm run dev
 The API runs at `http://localhost:3000/api`, and restarts by itself when a file changes. Check it with `GET http://localhost:3000/api/health`.
 
 For a production style run: `npm run build`, then `npm start`.
+
+### The frontend
+
+Keep the backend running, and in a second terminal, inside `frontend/`:
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` and log in with a test account below. Vite sends every `/api/...` call to the backend on port 3000. The frontend commands and folders are in [frontend/README.md](frontend/README.md).
 
 ### Test accounts
 

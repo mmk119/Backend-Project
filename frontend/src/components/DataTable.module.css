@@ -1,0 +1,46 @@
+.wrap {
+  overflow-x: auto;
+}
+
+.table th {
+  padding: var(--space-3) var(--space-4);
+  background: var(--wall-deep);
+  border-bottom: 1px solid var(--line);
+}
+
+.table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover td {
+  background: var(--wall);
+}
+
+.clickable:focus-visible {
+  box-shadow: inset var(--focus);
+}
+
+.refreshing {
+  opacity: 0.6;
+}
+
+.state,
+.error {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.error {
+  color: var(--band-red);
+}

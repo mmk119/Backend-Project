@@ -1,0 +1,64 @@
+/* Shared colors, font, spacing and sizes */
+
+:root {
+  /* Main colors */
+  --wall: #e9efec; /* page background */
+  --sheet: #ffffff; /* tables and forms */
+  --scrubs: #0f5c57; /* buttons, sidebar, links */
+  --ink: #17302c; /* text */
+  --band-amber: #e3a136; /* waiting */
+  --band-red: #c24538; /* danger, errors */
+  --band-blue: #2e6cad; /* done */
+
+  /* Shades */
+  --scrubs-dark: #0a4642; /* hover */
+  --scrubs-light: #d6e7e4; /* highlights */
+  --ink-soft: #4d625e; /* secondary text */
+  --ink-faint: #7c8f8b; /* placeholders, disabled */
+  --line: #cdd9d5; /* borders */
+  --line-strong: #a9bbb6; /* input borders */
+  --wall-deep: #dce5e1; /* table header */
+
+  /* Band backgrounds */
+  --band-amber-bg: #fbefd9;
+  --band-red-bg: #f7e1de;
+  --band-blue-bg: #e0eaf5;
+  --band-green-bg: #dcece4;
+  --band-green: #2f7d55;
+  --band-grey-bg: #e6eae9;
+  --band-grey: #6b7a77;
+
+  /* Font */
+  --font: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif;
+  --text-xs: 0.8125rem; /* 13px */
+  --text-sm: 0.875rem; /* 14px */
+  --text-md: 1rem; /* 16px */
+  --text-lg: 1.25rem; /* 20px */
+  --text-xl: 1.625rem; /* 26px */
+  --text-2xl: 2rem; /* 32px */
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Corners and shadow */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --shadow-panel: 0 0 0 1px rgba(23, 48, 44, 0.08), -12px 0 32px rgba(23, 48, 44, 0.14);
+
+  /* Layout */
+  --sidebar-width: 248px;
+  --panel-width: 440px;
+  --content-max: 1180px;
+
+  /* Focus ring */
+  --focus: 0 0 0 3px #f4c66c;
+}
