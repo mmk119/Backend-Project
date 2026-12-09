@@ -130,6 +130,16 @@ The API runs at `http://localhost:3000/api`, and restarts by itself when a file 
 
 For a production style run: `npm run build`, then `npm start`.
 
+### Both at once
+
+From the main folder, run `npm run setup` once (it installs the root, backend and frontend packages). After that, one command starts the database, the API and the React app together:
+
+```bash
+npm run dev
+```
+
+The API logs start with `[api]` and the React app logs with `[web]`. Ctrl + C stops both. `npm test` in the main folder runs the backend and the frontend tests.
+
 ### The frontend
 
 Keep the backend running, and in a second terminal, inside `frontend/`:
