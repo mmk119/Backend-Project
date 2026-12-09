@@ -161,7 +161,9 @@ export function EntityPicker<T>({
             setText(event.target.value)
             setOpen(true)
           }}
-          onFocus={() => setOpen(true)}
+          // an empty picker opens on focus, a filled one on click or typing
+          onFocus={() => value === null && setOpen(true)}
+          onClick={() => setOpen(true)}
           onBlur={() => {
             setOpen(false)
             setText(chosenLabel)
