@@ -1,6 +1,6 @@
-// Date input in the filter bar
+// Date input for the filter bar
 import { useId } from 'react'
-import styles from './AppointmentsPage.module.css'
+import styles from './FilterBar.module.css'
 
 interface DateFilterProps {
   label: string
@@ -12,8 +12,10 @@ export function DateFilter({ label, value, onChange }: DateFilterProps) {
   const id = useId()
 
   return (
-    <div className={styles.dateFilter}>
-      <label htmlFor={id}>{label}</label>
+    <div className={`${styles.field} ${styles.date}`}>
+      <label className={styles.label} htmlFor={id}>
+        {label}
+      </label>
       <input id={id} type="date" value={value} onChange={(event) => onChange(event.target.value)} />
     </div>
   )

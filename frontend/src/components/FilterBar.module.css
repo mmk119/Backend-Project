@@ -24,3 +24,12 @@
   font-weight: 600;
   color: var(--ink-soft);
 }
+
+.date {
+  min-width: 0;
+  width: 170px;
+}
+
+.date input {
+  height: 42px;
+}
